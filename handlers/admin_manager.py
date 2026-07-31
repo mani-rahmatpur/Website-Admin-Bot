@@ -1,9 +1,30 @@
+"""
+==========================================================
+Admin Manager
+----------------------------------------------------------
+مدیریت کامل ادمین‌های ربات
+
+وظایف این فایل:
+
+• نمایش منوی مدیریت ادمین‌ها
+• نمایش لیست ادمین‌ها
+• افزودن ادمین جدید
+• حذف ادمین
+• تغییر نقش ادمین
+• اعتبارسنجی سطح دسترسی
+• جلوگیری از حذف آخرین Super Admin
+• مدیریت Stateهای مربوط به ادمین
+
+Author : Mani Rahmatpur
+Project : Website Admin Bot
+==========================================================
+"""
 from aiogram import Router
 from aiogram.types import Message
 from utils.admin_permissions import (
     is_super_admin
 )
-from core.json_manager import JsonManager
+
 
 from core.permissions import (
     is_super_admin
