@@ -1,10 +1,17 @@
+"""
+Admin Role Keyboard
+"""
+
 from aiogram.types import (
-    ReplyKeyboardMarkup,
-    KeyboardButton
+    KeyboardButton,
+    ReplyKeyboardMarkup
 )
 
 
-def get_role_keyboard():
+def get_role_keyboard() -> ReplyKeyboardMarkup:
+    """
+    صفحه انتخاب نقش ادمین.
+    """
 
     return ReplyKeyboardMarkup(
         keyboard=[

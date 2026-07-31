@@ -12,9 +12,6 @@ from handlers.backup_restore import (
     router as backup_restore_router
 )
 
-from handlers.home_manager import (
-    router as home_router
-)
 
 from handlers.home_manager import (
     router as home_router
@@ -86,6 +83,17 @@ async def main():
         admin_router
     )
 
+    dp.include_router(
+        price_router
+    )
+
+    dp.include_router(
+        navigation_router
+    )
+
+    dp.include_router(
+        backup_restore_router
+    )
 
     print(
         "BOT STARTED"

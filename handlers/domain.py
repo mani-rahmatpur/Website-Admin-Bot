@@ -9,6 +9,13 @@ from core.logger import (
     ChangeLogger
 )
 
+from core.permissions import (
+    get_user_role
+)
+
+from keyboards.main_menu import (
+    get_main_menu
+)
 
 from aiogram.fsm.context import FSMContext
 
@@ -163,10 +170,17 @@ async def save_new_price(
         ]
     )
 
+    role = get_user_role(
+        message.from_user.id
+    )
+
     await message.answer(
         f"✅ قیمت بروزرسانی شد\n\n"
         f"قدیم: {result['old_price']}\n"
         f"جدید: {result['new_price']}\n\n"
         f"📦 Backup ایجاد شد\n"
-        f"📝 Log ثبت شد"
+        f"📝 Log ثبت شد",
+        reply_markup=get_main_menu(
+            role
+        )
     )

@@ -38,16 +38,11 @@ from core.json_manager import (
     JsonManager
 )
 
-from core.json_manager import (
-    JsonManager
+from core.permissions import (
+    get_user_role
 )
-
 
 router = Router()
-
-json_manager = JsonManager(
-    "assets/json"
-)
 
 json_manager = JsonManager(
     "assets/json"
@@ -71,14 +66,14 @@ async def cancel_operation(
 
     await state.clear()
 
-    admin = json_manager.get_admin(
+    role = get_user_role(
         message.from_user.id
     )
 
     await message.answer(
         "✅ عملیات لغو شد",
         reply_markup=get_main_menu(
-            admin["role"]
+            role
         )
     )
 
@@ -115,6 +110,13 @@ async def show_price_category(
     plans = json_manager.load_json(
         file_name
     )
+
+    if not plans:
+        await message.answer(
+            "❌ اطلاعات پلن‌ها یافت نشد."
+        )
+
+        return
 
     if not plans:
 
@@ -154,10 +156,21 @@ async def select_plan(
     message: Message,
     state: FSMContext
 ):
-
     data = await state.get_data()
 
-    file_name = data["file_name"]
+    file_name = data.get(
+        "file_name"
+    )
+
+    if not file_name:
+        await state.clear()
+
+        await message.answer(
+            "❌ اطلاعات جلسه یافت نشد.",
+            reply_markup=get_categories_menu()
+        )
+
+        return
 
     plans = json_manager.load_json(
         file_name
@@ -226,7 +239,19 @@ async def save_new_price(
 
     file_name = data["file_name"]
 
-    item_id = data["item_id"]
+    item_id = data.get(
+        "item_id"
+    )
+
+    if item_id is None:
+        await state.clear()
+
+        await message.answer(
+            "❌ شناسه پلن یافت نشد.",
+            reply_markup=get_categories_menu()
+        )
+
+        return
 
     backup_manager.create_backup(
         file_name
@@ -257,11 +282,25 @@ async def save_new_price(
 
     await state.clear()
 
+    # --------------------------------------------------
+    # دریافت نقش ادمین
+    # --------------------------------------------------
+
+    role = get_user_role(
+        message.from_user.id
+    )
+
+    # --------------------------------------------------
+    # پایان عملیات
+    # --------------------------------------------------
+
     await message.answer(
         f"✅ قیمت بروزرسانی شد\n\n"
         f"قدیم: {result['old_price']}\n"
         f"جدید: {result['new_price']}\n\n"
         f"📦 Backup ثبت شد\n"
         f"📝 Log ثبت شد",
-        reply_markup=get_main_menu()
+        reply_markup=get_main_menu(
+            role
+        )
     )

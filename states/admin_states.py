@@ -16,6 +16,6 @@ class AdminStates(
 
     waiting_remove_admin = State()
 
-    waiting_change_role = State()
+    waiting_change_role_admin = State()
 
     waiting_new_role = State()
