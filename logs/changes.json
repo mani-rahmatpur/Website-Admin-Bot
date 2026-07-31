@@ -1,0 +1,52 @@
+[
+  {
+    "date": "2026-07-29",
+    "time": "20:34:55",
+    "admin_id": 123456,
+    "admin_name": "mani",
+    "file": "domain.json",
+    "plan_id": "com",
+    "old_price": "950000",
+    "new_price": "1100000"
+  },
+  {
+    "date": "2026-07-30",
+    "time": "16:28:21",
+    "admin_id": 303475861,
+    "admin_name": "Mani",
+    "file": "domain_prices.json",
+    "plan_id": "com",
+    "old_price": "1",
+    "new_price": "3"
+  },
+  {
+    "date": "2026-07-30",
+    "time": "18:31:03",
+    "admin_id": 303475861,
+    "admin_name": "Mani",
+    "file": "domain_prices.json",
+    "plan_id": "com",
+    "old_price": "3",
+    "new_price": "4"
+  },
+  {
+    "date": "2026-07-31",
+    "time": "09:10:53",
+    "admin_id": 303475861,
+    "admin_name": "Mani",
+    "file": "domain_prices.json",
+    "plan_id": "com",
+    "old_price": "4",
+    "new_price": "10"
+  },
+  {
+    "date": "2026-07-31",
+    "time": "09:14:42",
+    "admin_id": 303475861,
+    "admin_name": "Mani",
+    "file": "domain_prices.json",
+    "plan_id": "com",
+    "old_price": "10",
+    "new_price": "11"
+  }
+]

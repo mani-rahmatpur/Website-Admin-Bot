@@ -1,0 +1,6 @@
+{
+  "password_hash": "$2b$12$7T2mAaXuEdeNMYk/GXimRetRTV6gyf4uWv6tCjsjZVsAJxP6E2dYO",
+  "max_attempts": 5,
+  "lock_minutes": 15,
+  "failed_attempts": {}
+}

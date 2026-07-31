@@ -1,0 +1,14 @@
+{
+  "admins": [
+    {
+      "id": 303475861,
+      "name": "mani",
+      "role": "super_admin"
+    },
+    {
+      "id": 987654321,
+      "name": "ali",
+      "role": "admin"
+    }
+  ]
+}

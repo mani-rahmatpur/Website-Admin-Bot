@@ -1,0 +1,172 @@
+from aiogram import Router
+from aiogram.types import Message
+
+from core.backup_manager import (
+    BackupManager
+)
+
+from core.logger import (
+    ChangeLogger
+)
+
+
+from aiogram.fsm.context import FSMContext
+
+from core.json_manager import JsonManager
+
+from keyboards.domain_menu import (
+    get_domain_menu
+)
+
+from states.price_states import (
+    PriceStates
+)
+
+router = Router()
+
+json_manager = JsonManager(
+    "assets/json"
+)
+
+backup_manager = BackupManager(
+    "assets/json",
+    "backups"
+)
+
+change_logger = ChangeLogger()
+
+
+@router.message(
+    lambda msg: msg.text == "🌍 دامنه"
+)
+async def show_domains(
+    message: Message
+):
+
+    plans = json_manager.get_items(
+        "domain_prices.json"
+    )
+
+    await message.answer(
+        "دامنه مورد نظر را انتخاب کنید:",
+        reply_markup=get_domain_menu(
+            plans
+        )
+    )
+
+
+@router.message(
+    lambda msg: msg.text.startswith(".")
+)
+async def select_domain(
+    message: Message,
+    state: FSMContext
+):
+
+    domain = message.text
+
+    plans = json_manager.get_items(
+        "domain_prices.json"
+    )
+
+    selected = None
+
+    for item in plans:
+
+        if item["title"] == domain:
+
+            selected = item
+            break
+
+    if not selected:
+
+        await message.answer(
+            "پلن پیدا نشد."
+        )
+        return
+
+    await state.update_data(
+        file_name="domain_prices.json",
+        item_id=selected["id"]
+    )
+
+    await state.set_state(
+        PriceStates.waiting_new_price
+    )
+
+    await message.answer(
+        f"قیمت فعلی {domain}\n\n"
+        f"{selected['price']}\n\n"
+        f"قیمت جدید را ارسال کنید:"
+    )
+
+
+@router.message(
+    PriceStates.waiting_new_price
+)
+async def save_new_price(
+    message: Message,
+    state: FSMContext
+):
+
+    new_price = (
+        message.text
+        .replace(",", "")
+        .strip()
+    )
+
+    if not new_price.isdigit():
+
+        await message.answer(
+            "❌ قیمت باید عدد باشد."
+        )
+        return
+
+    data = await state.get_data()
+
+    file_name = data["file_name"]
+    item_id = data["item_id"]
+
+    backup_path = (
+        backup_manager.create_backup(
+            file_name
+        )
+    )
+
+    result = json_manager.update_price(
+        file_name,
+        item_id,
+        new_price
+    )
+
+    await state.clear()
+
+    if not result:
+
+        await message.answer(
+            "❌ خطا در ذخیره قیمت"
+        )
+        return
+
+    change_logger.log_change(
+        admin_id=message.from_user.id,
+        admin_name=(
+            message.from_user.full_name
+        ),
+        file_name=file_name,
+        plan_id=item_id,
+        old_price=result[
+            "old_price"
+        ],
+        new_price=result[
+            "new_price"
+        ]
+    )
+
+    await message.answer(
+        f"✅ قیمت بروزرسانی شد\n\n"
+        f"قدیم: {result['old_price']}\n"
+        f"جدید: {result['new_price']}\n\n"
+        f"📦 Backup ایجاد شد\n"
+        f"📝 Log ثبت شد"
+    )

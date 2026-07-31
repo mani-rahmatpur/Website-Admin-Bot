@@ -1,0 +1,6 @@
+aiogram==3.21.0
+aiofiles
+openpyxl
+python-dotenv
+bcrypt
+filelock
