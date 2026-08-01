@@ -1,3 +1,8 @@
+"""
+Admin Menu
+
+منوی مدیریت ادمین‌ها.
+"""
 from aiogram.types import (
     ReplyKeyboardMarkup,
     KeyboardButton
@@ -5,6 +10,9 @@ from aiogram.types import (
 
 
 def get_admin_menu():
+    """
+        ساخت منوی مدیریت ادمین‌ها.
+        """
 
     return ReplyKeyboardMarkup(
         keyboard=[
@@ -23,12 +31,12 @@ def get_admin_menu():
             ],
             [
                 KeyboardButton(
-                    text="⬆️ تغییر نقش"
+                    text="🔄 تغییر نقش ادمین"
                 )
             ],
             [
                 KeyboardButton(
-                    text="🔙 بازگشت"
+                    text="🔙 بازگشت به منوی اصلی"
                 )
             ]
         ],

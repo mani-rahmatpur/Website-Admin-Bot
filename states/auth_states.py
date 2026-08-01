@@ -1,3 +1,8 @@
+"""
+Authentication States
+
+Stateهای مربوط به احراز هویت.
+"""
 from aiogram.fsm.state import (
     State,
     StatesGroup

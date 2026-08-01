@@ -1,26 +1,48 @@
 """
-==========================================================
+=========================================================
 Admin Manager
-----------------------------------------------------------
+=========================================================
+
 مدیریت کامل ادمین‌های ربات
 
-وظایف این فایل:
+قابلیت‌ها
+---------
+✔ نمایش لیست ادمین‌ها
+✔ افزودن ادمین
+✔ حذف ادمین
+✔ تغییر نقش ادمین
+✔ جلوگیری از حذف آخرین Super Admin
+✔ جلوگیری از حذف خود
+✔ مدیریت State ها
 
-• نمایش منوی مدیریت ادمین‌ها
-• نمایش لیست ادمین‌ها
-• افزودن ادمین جدید
-• حذف ادمین
-• تغییر نقش ادمین
-• اعتبارسنجی سطح دسترسی
-• جلوگیری از حذف آخرین Super Admin
-• مدیریت Stateهای مربوط به ادمین
+Author:
+Website Admin Bot
 
-Author : Mani Rahmatpur
-Project : Website Admin Bot
-==========================================================
+Version:
+2.0
 """
+
+# =========================================================
+# Imports
+# =========================================================
+
 from aiogram import Router
-from aiogram.types import Message
+
+from aiogram.types import (
+    Message
+)
+
+from aiogram.fsm.context import (
+    FSMContext
+)
+
+from core.json_manager import (
+    JsonManager
+)
+
+from core.permissions import get_user_role
+
+from keyboards.main_menu import get_main_menu
 
 from core.permissions import (
     is_super_admin
@@ -30,72 +52,64 @@ from keyboards.admin_menu import (
     get_admin_menu
 )
 
-from aiogram.fsm.context import FSMContext
-
 from states.admin_states import (
     AdminStates
 )
-from core.permissions import (
-    is_super_admin
-)
 
-from keyboards.admin_role_keyboard import (
-    get_role_keyboard
-)
-
-from keyboards.main_menu import (
-    get_main_menu
-)
-
-from core.json_manager import (
-    JsonManager
-)
-
-# ==========================================================
+# =========================================================
 # Router
-# ==========================================================
+# =========================================================
 
-# Router اختصاصی مدیریت ادمین‌ها
 router = Router()
-router = Router()
+print("ADMIN ROUTER LOADED")
 
-
-# ==========================================================
+# =========================================================
 # Json Manager
-# ==========================================================
+# =========================================================
 
-# مدیریت فایل‌های JSON پروژه
-json_manager = JsonManager(
-    "assets/json"
-)
 json_manager = JsonManager(
     "assets/json"
 )
 
-# ==========================================================
+# =========================================================
 # Helper Functions
-# ==========================================================
+# =========================================================
+
 
 def load_admins() -> list:
     """
-    بارگذاری لیست ادمین‌ها از فایل admins.json
+    دریافت لیست ادمین‌ها.
+
+    Returns
+    -------
+    list
+        لیست ادمین‌ها.
     """
 
-    admins = load_admins()
+    data = json_manager.load_json(
+        "admins.json"
+    )
 
-    admins = load_admins()
+    if not data:
+
+        return []
+
+    return data.get(
+        "admins",
+        []
+    )
 
 
 def save_admins(
     admins: list
 ) -> None:
     """
-    ذخیره لیست ادمین‌ها در فایل admins.json.
+    ذخیره لیست ادمین‌ها.
 
-    Args:
-        admins (list):
-            لیست کامل ادمین‌ها که باید در فایل
-            admins.json ذخیره شود.
+    Parameters
+    ----------
+    admins : list
+        لیست جدید ادمین‌ها.
     """
 
     json_manager.save_json(
@@ -110,7 +124,15 @@ def get_admin_by_id(
     admin_id: int
 ):
     """
-    جستجوی ادمین بر اساس شناسه
+    جستجوی ادمین با شناسه.
+
+    Parameters
+    ----------
+    admin_id : int
+
+    Returns
+    -------
+    dict | None
     """
 
     admins = load_admins()
@@ -126,625 +148,48 @@ def get_admin_by_id(
 
 def super_admin_count() -> int:
     """
-    تعداد Super Admin های ثبت شده را برمی‌گرداند.
-
-    Returns:
-        int: تعداد ادمین‌هایی که نقش آن‌ها
-        "super_admin" است.
+    تعداد Super Admin ها را برمی‌گرداند.
     """
-
-    return sum(
-        1
-        for admin in load_admins()
-        if admin["role"] == "super_admin"
-    )
-
-
-# ==========================================================
-# Message Handlers
-# ==========================================================
-@router.message(
-    lambda msg: msg.text == "👥 مدیریت ادمین‌ها"
-)
-async def admin_menu(
-    message: Message
-):
-
-    if not is_super_admin(
-        message.from_user.id
-    ):
-
-        await message.answer(
-            "❌ شما دسترسی لازم را ندارید"
-        )
-
-        return
-    # --------------------------------------------------
-    # نمایش منوی مدیریت ادمین‌ها
-    # --------------------------------------------------
-
-    await message.answer(
-        "👥 منوی مدیریت ادمین‌ها",
-        reply_markup=get_admin_menu()
-    )
-
-@router.message(
-    lambda msg: msg.text == "📋 لیست ادمین‌ها"
-)
-async def show_admins(
-    message: Message
-):
-    """
-    نمایش لیست تمام ادمین‌های ثبت‌شده.
-    """
-
-    # --------------------------------------------------
-    # بارگذاری اطلاعات ادمین‌ها
-    # --------------------------------------------------
 
     admins = load_admins()
 
-    # --------------------------------------------------
-    # بررسی وجود ادمین
-    # --------------------------------------------------
+    return len(
 
-    if not admins:
+        [
 
-        await message.answer(
-            "❌ هیچ ادمینی ثبت نشده است."
-        )
+            admin
 
-        return
+            for admin in admins
 
-    # --------------------------------------------------
-    # تولید متن خروجی
-    # --------------------------------------------------
-
-    text = (
-        "👥 لیست ادمین‌های سیستم\n"
-        "━━━━━━━━━━━━━━━━━━\n\n"
-    )
-
-    for index, admin in enumerate(
-        admins,
-        start=1
-    ):
-
-        role = (
-            "Super Admin"
             if admin["role"] == "super_admin"
-            else "Admin"
-        )
 
-        text += (
-            f"{index}. 👤 {admin['name']}\n"
-            f"🆔 {admin['id']}\n"
-            f"🔑 {role}\n\n"
-        )
+        ]
 
-    # --------------------------------------------------
-    # ارسال پاسخ
-    # --------------------------------------------------
-
-    await message.answer(
-        text
     )
 
-@router.message(
-    lambda msg: msg.text == "🔙 بازگشت"
-)
-async def back_main(
-    message: Message,
-    state: FSMContext
-):
-    """
-    بازگشت به منوی اصلی و خروج از هر وضعیت (State) فعال.
-    """
-
-    # --------------------------------------------------
-    # پاک‌سازی وضعیت فعلی
-    # --------------------------------------------------
-
-    await state.clear()
-
-    # --------------------------------------------------
-    # نمایش منوی اصلی
-    # --------------------------------------------------
-
-    await message.answer(
-        "🏠 به منوی اصلی بازگشتید.",
-        reply_markup=get_main_menu()
-    )
+# =========================================================
+# Add Admin
+# =========================================================
 
 
 @router.message(
-    AdminStates.waiting_admin_name
-)
-async def get_admin_name(
-    message: Message,
-    state: FSMContext
-):
-
-    await state.update_data(
-        admin_name=message.text
-    )
-
-    await state.set_state(
-        AdminStates.waiting_admin_role
-    )
-
-    await message.answer(
-        "نقش را انتخاب کنید:",
-        reply_markup=get_role_keyboard()
-    )
-
-def save_admins(
-    admins: list[dict]
-) -> None:
-    """
-    ذخیره لیست ادمین‌ها در فایل admins.json.
-
-    Args:
-        admins (list[dict]):
-            لیست ادمین‌ها شامل شناسه، نام و نقش.
-    """
-
-    json_manager.save_json(
-        "admins.json",
-        {
-            "admins": admins
-        }
-    )
-
-@router.message(
-    AdminStates.waiting_remove_admin
-)
-async def remove_admin(
-    message: Message,
-    state: FSMContext
-):
-    """
-    حذف ادمین از سیستم.
-
-    این تابع:
-    - فقط توسط Super Admin قابل اجرا است.
-    - وجود ادمین را بررسی می‌کند.
-    - از حذف آخرین Super Admin جلوگیری می‌کند.
-    - از حذف خود کاربر جلوگیری می‌کند.
-    - اطلاعات جدید را در فایل admins.json ذخیره می‌کند.
-    """
-
-    # --------------------------------------------------
-    # بررسی سطح دسترسی
-    # --------------------------------------------------
-
-    if not is_super_admin(
-        message.from_user.id
-    ):
-
-        await message.answer(
-            "⛔ فقط Super Admin اجازه حذف ادمین را دارد."
-        )
-
-        await state.clear()
-
-        return
-
-    # --------------------------------------------------
-    # اعتبارسنجی شناسه
-    # --------------------------------------------------
-
-    admin_id = message.text.strip()
-
-    if not admin_id.isdigit():
-
-        await message.answer(
-            "❌ لطفاً فقط شناسه عددی وارد کنید."
-        )
-
-        return
-
-    admin_id = int(admin_id)
-
-    # --------------------------------------------------
-    # جلوگیری از حذف خود
-    # --------------------------------------------------
-
-    if admin_id == message.from_user.id:
-
-        await message.answer(
-            "❌ شما نمی‌توانید حساب کاربری خودتان را حذف کنید."
-        )
-
-        return
-
-    # --------------------------------------------------
-    # بارگذاری ادمین‌ها
-    # --------------------------------------------------
-
-    admins = load_admins()
-
-    target_admin = None
-
-    for admin in admins:
-
-        if admin["id"] == admin_id:
-
-            target_admin = admin
-
-            break
-
-    # --------------------------------------------------
-    # بررسی وجود ادمین
-    # --------------------------------------------------
-
-    if target_admin is None:
-
-        await message.answer(
-            "❌ ادمینی با این شناسه پیدا نشد."
-        )
-
-        return
-
-    # --------------------------------------------------
-    # جلوگیری از حذف آخرین Super Admin
-    # --------------------------------------------------
-
-    if (
-        target_admin["role"] == "super_admin"
-        and super_admin_count() <= 1
-    ):
-
-        await message.answer(
-            "❌ آخرین Super Admin قابل حذف نیست."
-        )
-
-        return
-
-    # --------------------------------------------------
-    # حذف ادمین
-    # --------------------------------------------------
-
-    admins.remove(
-        target_admin
-    )
-
-    save_admins(
-        admins
-    )
-
-    # --------------------------------------------------
-    # پاک کردن State
-    # --------------------------------------------------
-
-    await state.clear()
-
-    # --------------------------------------------------
-    # پیام موفقیت
-    # --------------------------------------------------
-
-    await message.answer(
-        f"✅ ادمین با موفقیت حذف شد.\n\n"
-        f"👤 نام: {target_admin['name']}\n"
-        f"🆔 شناسه: {target_admin['id']}\n"
-        f"🔑 نقش: {target_admin['role']}",
-        reply_markup=get_admin_menu()
-    )
-
-@router.message(
-    lambda msg: msg.text == "🔄 تغییر نقش ادمین"
-)
-async def change_admin_role_start(
-    message: Message,
-    state: FSMContext
-):
-    """
-    شروع فرآیند تغییر نقش ادمین.
-    """
-
-    if not is_super_admin(
-        message.from_user.id
-    ):
-
-        await message.answer(
-            "⛔ فقط Super Admin اجازه تغییر نقش ادمین را دارد."
-        )
-
-        return
-
-    admins = load_admins()
-
-    if not admins:
-
-        await message.answer(
-            "❌ هیچ ادمینی ثبت نشده است."
-        )
-
-        return
-
-    text = "👥 لیست ادمین‌ها\n\n"
-
-    for admin in admins:
-
-        text += (
-            f"🆔 {admin['id']}\n"
-            f"👤 {admin['name']}\n"
-            f"🔑 {admin['role']}\n\n"
-        )
-
-    text += "\nآیدی ادمین موردنظر را ارسال کنید."
-
-    await state.set_state(
-        AdminStates.waiting_change_role_id
-    )
-
-    await message.answer(
-        text
-    )
-
-@router.message(
-    AdminStates.waiting_change_role_id
-)
-async def get_change_role_admin(
-    message: Message,
-    state: FSMContext
-):
-    """
-    دریافت شناسه ادمین جهت تغییر نقش.
-    """
-
-    admin_id = message.text.strip()
-
-    if not admin_id.isdigit():
-
-        await message.answer(
-            "❌ فقط شناسه عددی وارد کنید."
-        )
-
-        return
-
-    admin_id = int(admin_id)
-
-    admin = get_admin_by_id(
-        admin_id
-    )
-
-    if admin is None:
-
-        await message.answer(
-            "❌ ادمین پیدا نشد."
-        )
-
-        return
-
-    if admin["id"] == message.from_user.id:
-
-        await message.answer(
-            "❌ امکان تغییر نقش خودتان وجود ندارد."
-        )
-
-        return
-
-    await state.update_data(
-        admin_id=admin_id
-    )
-
-    await state.set_state(
-        AdminStates.waiting_change_role
-    )
-
-    await message.answer(
-        f"نقش فعلی: {admin['role']}\n\n"
-        f"نقش جدید را انتخاب کنید.",
-        reply_markup=get_role_keyboard()
-    )
-
-@router.message(
-    AdminStates.waiting_change_role
-)
-async def save_new_role(
-    message: Message,
-    state: FSMContext
-):
-    """
-    ذخیره نقش جدید ادمین.
-    """
-
-    role_map = {
-        "🔑 Super Admin": "super_admin",
-        "👤 Admin": "admin"
-    }
-
-    if message.text not in role_map:
-
-        await message.answer(
-            "❌ نقش معتبر انتخاب کنید."
-        )
-
-        return
-
-    data = await state.get_data()
-
-    admin_id = data["admin_id"]
-
-    admins = load_admins()
-
-    target_admin = get_admin_by_id(
-        admin_id
-    )
-
-    if target_admin is None:
-
-        await message.answer(
-            "❌ ادمین پیدا نشد."
-        )
-
-        return
-
-    old_role = target_admin["role"]
-
-    new_role = role_map[
-        message.text
-    ]
-
-    if old_role == "super_admin" \
-            and new_role == "admin":
-
-        if super_admin_count() <= 1:
-
-            await message.answer(
-                "❌ آخرین Super Admin قابل تغییر نیست."
-            )
-
-            return
-
-    target_admin["role"] = new_role
-
-    save_admins(
-        admins
-    )
-
-    await state.clear()
-
-    await message.answer(
-        f"✅ نقش ادمین تغییر کرد.\n\n"
-        f"👤 {target_admin['name']}\n"
-        f"🆔 {target_admin['id']}\n"
-        f"🔑 {old_role} ➜ {new_role}",
-        reply_markup=get_admin_menu()
-    )
-
-@router.message(
-    AdminStates.waiting_remove_admin
-)
-async def remove_admin(
-    message: Message,
-    state: FSMContext
-):
-    """
-    حذف ادمین از سیستم
-
-    این تابع:
-    - فقط توسط Super Admin قابل اجرا است.
-    - وجود ادمین را بررسی می‌کند.
-    - از حذف آخرین Super Admin جلوگیری می‌کند.
-    - از حذف خود ادمین جلوگیری می‌کند.
-    - اطلاعات جدید را در فایل ذخیره می‌کند.
-    """
-
-    # --------------------------------------------------
-    # بررسی سطح دسترسی
-    # --------------------------------------------------
-    if not is_super_admin(
-        message.from_user.id
-    ):
-
-        await message.answer(
-            "⛔ فقط Super Admin اجازه حذف ادمین را دارد."
-        )
-
-        await state.clear()
-
-        return
-
-    # --------------------------------------------------
-    # اعتبارسنجی شناسه وارد شده
-    # --------------------------------------------------
-    admin_id = message.text.strip()
-
-    if not admin_id.isdigit():
-
-        await message.answer(
-            "❌ لطفاً فقط شناسه عددی وارد کنید."
-        )
-
-        return
-
-    admin_id = int(admin_id)
-
-    # --------------------------------------------------
-    # جلوگیری از حذف خود
-    # --------------------------------------------------
-    if admin_id == message.from_user.id:
-
-        await message.answer(
-            "❌ شما نمی‌توانید حساب کاربری خودتان را حذف کنید."
-        )
-
-        return
-
-    # --------------------------------------------------
-    # بارگذاری لیست ادمین‌ها
-    # --------------------------------------------------
-    admins = load_admins()
-
-    # --------------------------------------------------
-    # جستجوی ادمین
-    # --------------------------------------------------
-    target_admin = get_admin_by_id(
-        admin_id
-    )
-
-    if target_admin is None:
-
-        await message.answer(
-            "❌ ادمینی با این شناسه پیدا نشد."
-        )
-
-        return
-
-    # --------------------------------------------------
-    # جلوگیری از حذف آخرین Super Admin
-    # --------------------------------------------------
-    if (
-        target_admin["role"] == "super_admin"
-        and
-        super_admin_count() <= 1
-    ):
-
-        await message.answer(
-            "❌ آخرین Super Admin قابل حذف نیست."
-        )
-
-        return
-
-    # --------------------------------------------------
-    # حذف ادمین
-    # --------------------------------------------------
-    admins.remove(
-        target_admin
-    )
-
-    save_admins(
-        admins
-    )
-
-    await state.clear()
-
-    # --------------------------------------------------
-    # پیام موفقیت
-    # --------------------------------------------------
-    await message.answer(
-        f"✅ ادمین با موفقیت حذف شد.\n\n"
-        f"👤 نام: {target_admin['name']}\n"
-        f"🆔 شناسه: {target_admin['id']}\n"
-        f"🔑 نقش: {target_admin['role']}",
-        reply_markup=get_admin_menu()
-    )
-
-@router.message(
-    lambda msg: msg.text == "➕ افزودن ادمین"
+    lambda message: message.text == "➕ افزودن ادمین"
 )
 async def add_admin_start(
     message: Message,
     state: FSMContext
 ):
     """
-    شروع فرآیند افزودن ادمین جدید.
+    شروع فرآیند افزودن ادمین.
+
+    مراحل:
+        1- بررسی سطح دسترسی.
+        2- پاک کردن State قبلی.
+        3- درخواست شناسه ادمین.
     """
 
     # --------------------------------------------------
-    # بررسی سطح دسترسی
+    # بررسی دسترسی
     # --------------------------------------------------
 
     if not is_super_admin(
@@ -758,36 +203,722 @@ async def add_admin_start(
         return
 
     # --------------------------------------------------
-    # پاک کردن State قبلی
+    # شروع فرآیند
     # --------------------------------------------------
 
     await state.clear()
-
-    # --------------------------------------------------
-    # تغییر وضعیت
-    # --------------------------------------------------
 
     await state.set_state(
         AdminStates.waiting_admin_id
     )
 
-    # --------------------------------------------------
-    # دریافت شناسه ادمین
-    # --------------------------------------------------
-
     await message.answer(
         "🆔 شناسه عددی ادمین جدید را وارد کنید."
     )
 
+
+# =========================================================
+# دریافت شناسه
+# =========================================================
+
+
 @router.message(
-    lambda msg: msg.text == "❌ لغو"
+    AdminStates.waiting_admin_id
 )
-async def cancel_admin_operation(
+async def add_admin_get_id(
     message: Message,
     state: FSMContext
 ):
     """
-    لغو عملیات جاری مدیریت ادمین.
+    دریافت شناسه ادمین.
+    """
+
+    admin_id = message.text.strip()
+
+    # --------------------------------------------------
+    # اعتبارسنجی
+    # --------------------------------------------------
+
+    if not admin_id.isdigit():
+
+        await message.answer(
+            "❌ فقط شناسه عددی وارد کنید."
+        )
+
+        return
+
+    admin_id = int(
+        admin_id
+    )
+
+    # --------------------------------------------------
+    # جلوگیری از شناسه تکراری
+    # --------------------------------------------------
+
+    if get_admin_by_id(
+        admin_id
+    ):
+
+        await message.answer(
+            "❌ این شناسه قبلاً ثبت شده است."
+        )
+
+        return
+
+    # --------------------------------------------------
+    # ذخیره در FSM
+    # --------------------------------------------------
+
+    await state.update_data(
+        admin_id=admin_id
+    )
+
+    await state.set_state(
+        AdminStates.waiting_admin_name
+    )
+
+    await message.answer(
+        "👤 نام ادمین را وارد کنید."
+    )
+
+
+# =========================================================
+# دریافت نام
+# =========================================================
+
+
+@router.message(
+    AdminStates.waiting_admin_name
+)
+async def add_admin_get_name(
+    message: Message,
+    state: FSMContext
+):
+    """
+    دریافت نام ادمین.
+    """
+
+    name = message.text.strip()
+
+    if len(name) < 2:
+
+        await message.answer(
+            "❌ نام معتبر وارد کنید."
+        )
+
+        return
+
+    await state.update_data(
+        admin_name=name
+    )
+
+    await state.set_state(
+        AdminStates.waiting_admin_role
+    )
+
+    await message.answer(
+        "🔑 نقش ادمین را وارد کنید.\n\n"
+        "admin\n"
+        "یا\n"
+        "super_admin"
+    )
+
+
+# =========================================================
+# دریافت نقش
+# =========================================================
+
+
+@router.message(
+    AdminStates.waiting_admin_role
+)
+async def add_admin_get_role(
+    message: Message,
+    state: FSMContext
+):
+    """
+    مرحله نهایی افزودن ادمین.
+    """
+
+    role = (
+        message.text
+        .strip()
+        .lower()
+    )
+
+    # --------------------------------------------------
+    # اعتبارسنجی نقش
+    # --------------------------------------------------
+
+    if role not in [
+
+        "admin",
+        "super_admin"
+
+    ]:
+
+        await message.answer(
+            "❌ نقش نامعتبر است."
+        )
+
+        return
+
+    # --------------------------------------------------
+    # دریافت اطلاعات FSM
+    # --------------------------------------------------
+
+    data = await state.get_data()
+
+    admins = load_admins()
+
+    admins.append(
+
+        {
+
+            "id": data[
+                "admin_id"
+            ],
+
+            "name": data[
+                "admin_name"
+            ],
+
+            "role": role
+
+        }
+
+    )
+
+    # --------------------------------------------------
+    # ذخیره
+    # --------------------------------------------------
+
+    save_admins(
+        admins
+    )
+
+    await state.clear()
+
+    # --------------------------------------------------
+    # پیام موفقیت
+    # --------------------------------------------------
+
+    await message.answer(
+        "✅ ادمین جدید با موفقیت ثبت شد.\n\n"
+        f"👤 نام: {data['admin_name']}\n"
+        f"🆔 شناسه: {data['admin_id']}\n"
+        f"🔑 نقش: {role}",
+        reply_markup=get_admin_menu()
+    )
+
+# =========================================================
+# Remove Admin
+# =========================================================
+
+
+@router.message(
+    lambda message: message.text == "➖ حذف ادمین"
+)
+async def remove_admin_start(
+    message: Message,
+    state: FSMContext
+):
+    """
+    شروع فرآیند حذف ادمین.
+
+    فقط Super Admin مجاز است.
+    """
+
+    # --------------------------------------------------
+    # بررسی سطح دسترسی
+    # --------------------------------------------------
+
+    if not is_super_admin(
+        message.from_user.id
+    ):
+
+        await message.answer(
+            "⛔ فقط Super Admin اجازه حذف ادمین را دارد."
+        )
+
+        return
+
+    # --------------------------------------------------
+    # شروع فرآیند
+    # --------------------------------------------------
+
+    await state.clear()
+
+    await state.set_state(
+        AdminStates.waiting_remove_admin
+    )
+
+    await message.answer(
+        "🆔 شناسه ادمین مورد نظر را وارد کنید."
+    )
+
+
+# =========================================================
+# دریافت شناسه و حذف ادمین
+# =========================================================
+
+
+@router.message(
+    AdminStates.waiting_remove_admin
+)
+async def remove_admin(
+    message: Message,
+    state: FSMContext
+):
+    """
+    حذف ادمین.
+
+    بررسی می‌شود:
+
+    - شناسه معتبر باشد.
+    - ادمین وجود داشته باشد.
+    - کاربر خودش را حذف نکند.
+    - آخرین Super Admin حذف نشود.
+    """
+
+    # --------------------------------------------------
+    # اعتبارسنجی شناسه
+    # --------------------------------------------------
+
+    admin_id = message.text.strip()
+
+    if not admin_id.isdigit():
+
+        await message.answer(
+            "❌ شناسه باید عدد باشد."
+        )
+
+        return
+
+    admin_id = int(
+        admin_id
+    )
+
+    # --------------------------------------------------
+    # جلوگیری از حذف خود
+    # --------------------------------------------------
+
+    if admin_id == message.from_user.id:
+
+        await message.answer(
+            "❌ نمی‌توانید خودتان را حذف کنید."
+        )
+
+        return
+
+    # --------------------------------------------------
+    # پیدا کردن ادمین
+    # --------------------------------------------------
+
+    target = get_admin_by_id(
+        admin_id
+    )
+
+    if target is None:
+
+        await message.answer(
+            "❌ ادمینی پیدا نشد."
+        )
+
+        return
+
+    # --------------------------------------------------
+    # جلوگیری از حذف آخرین Super Admin
+    # --------------------------------------------------
+
+    if (
+
+        target["role"] == "super_admin"
+
+        and
+
+        super_admin_count() <= 1
+
+    ):
+
+        await message.answer(
+            "❌ آخرین Super Admin قابل حذف نیست."
+        )
+
+        return
+
+    # --------------------------------------------------
+    # حذف از لیست
+    # --------------------------------------------------
+
+    admins = load_admins()
+
+    admins.remove(
+        target
+    )
+
+    save_admins(
+        admins
+    )
+
+    await state.clear()
+
+    # --------------------------------------------------
+    # پیام موفقیت
+    # --------------------------------------------------
+
+    await message.answer(
+
+        "✅ ادمین حذف شد.\n\n"
+
+        f"👤 {target['name']}\n"
+
+        f"🆔 {target['id']}\n"
+
+        f"🔑 {target['role']}",
+
+        reply_markup=get_admin_menu()
+
+    )
+
+# =========================================================
+# Change Admin Role
+# =========================================================
+
+
+@router.message(
+    lambda message: message.text == "🔄 تغییر نقش ادمین"
+)
+async def change_role_start(
+    message: Message,
+    state: FSMContext
+):
+    """
+    شروع فرآیند تغییر نقش ادمین.
+
+    فقط Super Admin مجاز به تغییر نقش سایر ادمین‌ها است.
+    """
+
+    # --------------------------------------------------
+    # بررسی سطح دسترسی
+    # --------------------------------------------------
+
+    if not is_super_admin(
+        message.from_user.id
+    ):
+
+        await message.answer(
+            "⛔ فقط Super Admin اجازه تغییر نقش ادمین را دارد."
+        )
+
+        return
+
+    # --------------------------------------------------
+    # شروع فرآیند
+    # --------------------------------------------------
+
+    await state.clear()
+
+    await state.set_state(
+        AdminStates.waiting_change_role_admin
+    )
+
+    await message.answer(
+        "🆔 شناسه ادمین را وارد کنید."
+    )
+
+
+# =========================================================
+# دریافت شناسه ادمین
+# =========================================================
+
+
+@router.message(
+    AdminStates.waiting_change_role_admin
+)
+async def change_role_get_admin(
+    message: Message,
+    state: FSMContext
+):
+    """
+    دریافت شناسه ادمین برای تغییر نقش.
+    """
+
+    admin_id = message.text.strip()
+
+    # --------------------------------------------------
+    # اعتبارسنجی
+    # --------------------------------------------------
+
+    if not admin_id.isdigit():
+
+        await message.answer(
+            "❌ شناسه باید عدد باشد."
+        )
+
+        return
+
+    admin_id = int(
+        admin_id
+    )
+
+    admin = get_admin_by_id(
+        admin_id
+    )
+
+    if admin is None:
+
+        await message.answer(
+            "❌ ادمینی با این شناسه پیدا نشد."
+        )
+
+        return
+
+    # --------------------------------------------------
+    # جلوگیری از تغییر نقش خود
+    # --------------------------------------------------
+
+    if admin_id == message.from_user.id:
+
+        await message.answer(
+            "❌ نمی‌توانید نقش خودتان را تغییر دهید."
+        )
+
+        return
+
+    # --------------------------------------------------
+    # ذخیره شناسه در FSM
+    # --------------------------------------------------
+
+    await state.update_data(
+        admin_id=admin_id
+    )
+
+    # --------------------------------------------------
+    # رفتن به مرحله بعد
+    # --------------------------------------------------
+
+    await state.set_state(
+        AdminStates.waiting_new_role
+    )
+
+    await message.answer(
+        "🔑 نقش جدید را وارد کنید.\n\n"
+        "admin\n"
+        "یا\n"
+        "super_admin"
+    )
+
+# =========================================================
+# دریافت نقش جدید
+# =========================================================
+
+
+@router.message(
+    AdminStates.waiting_new_role
+)
+async def change_role_finish(
+    message: Message,
+    state: FSMContext
+):
+    """
+    اعمال نقش جدید برای ادمین.
+    """
+
+    role = (
+        message.text
+        .strip()
+        .lower()
+    )
+
+    # --------------------------------------------------
+    # اعتبارسنجی نقش
+    # --------------------------------------------------
+
+    if role not in [
+
+        "admin",
+        "super_admin"
+
+    ]:
+
+        await message.answer(
+            "❌ نقش نامعتبر است."
+        )
+
+        return
+
+    # --------------------------------------------------
+    # دریافت اطلاعات FSM
+    # --------------------------------------------------
+
+    data = await state.get_data()
+
+    admin = get_admin_by_id(
+        data["admin_id"]
+    )
+
+    if admin is None:
+
+        await message.answer(
+            "❌ ادمین پیدا نشد."
+        )
+
+        await state.clear()
+
+        return
+
+    # --------------------------------------------------
+    # جلوگیری از تغییر نقش آخرین Super Admin
+    # --------------------------------------------------
+
+    if (
+
+        admin["role"] == "super_admin"
+
+        and
+
+        role == "admin"
+
+        and
+
+        super_admin_count() <= 1
+
+    ):
+
+        await message.answer(
+            "❌ آخرین Super Admin را نمی‌توان به Admin تبدیل کرد."
+        )
+
+        return
+
+    # --------------------------------------------------
+    # بروزرسانی نقش
+    # --------------------------------------------------
+
+    admins = load_admins()
+
+    for item in admins:
+
+        if item["id"] == data["admin_id"]:
+            item["role"] = role
+
+            break
+
+    save_admins(
+        admins
+    )
+
+    await state.clear()
+
+    # --------------------------------------------------
+    # پیام موفقیت
+    # --------------------------------------------------
+
+    await message.answer(
+        "✅ نقش ادمین با موفقیت تغییر کرد.\n\n"
+        f"👤 {admin['name']}\n"
+        f"🆔 {admin['id']}\n"
+        f"🔑 نقش جدید: {role}",
+        reply_markup=get_admin_menu()
+    )
+
+# =========================================================
+# List Admins
+# =========================================================
+
+
+@router.message(
+    lambda message: message.text == "📋 لیست ادمین‌ها"
+)
+async def show_admins(
+    message: Message
+):
+    """
+    نمایش لیست کامل ادمین‌های سیستم.
+
+    اطلاعات نمایش داده شده:
+
+    - نام
+    - شناسه
+    - نقش
+    """
+
+    # --------------------------------------------------
+    # بررسی سطح دسترسی
+    # --------------------------------------------------
+
+    if not is_super_admin(
+        message.from_user.id
+    ):
+
+        await message.answer(
+            "⛔ فقط Super Admin اجازه مشاهده لیست ادمین‌ها را دارد."
+        )
+
+        return
+
+    # --------------------------------------------------
+    # بارگذاری اطلاعات
+    # --------------------------------------------------
+
+    admins = load_admins()
+
+    if not admins:
+
+        await message.answer(
+            "❌ هیچ ادمینی ثبت نشده است."
+        )
+
+        return
+
+    # --------------------------------------------------
+    # ساخت متن خروجی
+    # --------------------------------------------------
+
+    text = "👥 لیست ادمین‌ها\n\n"
+
+    for index, admin in enumerate(
+        admins,
+        start=1
+    ):
+
+        text += (
+
+            f"{index}) "
+
+            f"{admin['name']}\n"
+
+            f"🆔 {admin['id']}\n"
+
+            f"🔑 {admin['role']}\n\n"
+
+        )
+
+    # --------------------------------------------------
+    # ارسال پیام
+    # --------------------------------------------------
+
+    await message.answer(
+        text,
+        reply_markup=get_admin_menu()
+    )
+
+
+# =========================================================
+# Cancel Operation
+# =========================================================
+
+
+@router.message(
+    lambda message: message.text == "❌ لغو عملیات"
+)
+async def cancel_operation(
+    message: Message,
+    state: FSMContext
+):
+    """
+    لغو عملیات جاری و پاک کردن State.
     """
 
     await state.clear()
@@ -797,19 +928,62 @@ async def cancel_admin_operation(
         reply_markup=get_admin_menu()
     )
 
-def get_admin_by_id(
-    admin_id: int
-) -> dict | None:
+
+# =========================================================
+# Back
+# =========================================================
+
+
+from core.permissions import get_user_role
+from keyboards.main_menu import get_main_menu
+
+
+@router.message(
+    lambda msg: msg.text == "🔙 بازگشت به منوی اصلی"
+)
+async def back_main_menu(
+    message: Message,
+    state: FSMContext
+):
     """
-    جستجوی یک ادمین بر اساس شناسه.
+    بازگشت به منوی اصلی.
     """
 
-    admins = load_admins()
+    await state.clear()
 
-    for admin in admins:
+    role = get_user_role(
+        message.from_user.id
+    )
 
-        if admin["id"] == admin_id:
+    await message.answer(
+        "🏠 به منوی اصلی بازگشتید.",
+        reply_markup=get_main_menu(role)
+    )
+# =========================================================
+# Admin Menu
+# =========================================================
 
-            return admin
+@router.message(
+    lambda message: message.text == "👥 مدیریت ادمین‌ها"
+)
+async def admin_menu(
+    message: Message
+):
+    """
+    نمایش منوی مدیریت ادمین‌ها.
+    """
 
-    return None
+    if not is_super_admin(
+        message.from_user.id
+    ):
+
+        await message.answer(
+            "⛔ فقط Super Admin اجازه دسترسی دارد."
+        )
+
+        return
+
+    await message.answer(
+        "👥 مدیریت ادمین‌ها",
+        reply_markup=get_admin_menu()
+    )

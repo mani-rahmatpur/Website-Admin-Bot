@@ -48,5 +48,15 @@
     "plan_id": "com",
     "old_price": "10",
     "new_price": "11"
+  },
+  {
+    "date": "2026-08-01",
+    "time": "11:56:55",
+    "admin_id": 303475861,
+    "admin_name": "Mani",
+    "file": "shared_prices.json",
+    "plan_id": "host-lite",
+    "old_price": "59,000",
+    "new_price": "2"
   }
 ]

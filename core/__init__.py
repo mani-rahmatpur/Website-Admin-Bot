@@ -1,18 +1,16 @@
-class JsonManager:
-    """
-    مدیریت فایل‌های JSON پروژه.
-    """
+"""
+Core Package
 
-    def __init__(
-        self,
-        json_dir: str
-    ) -> None:
+این پوشه شامل ماژول‌های اصلی پروژه است.
+"""
 
-        self.json_dir = Path(
-            json_dir
-        )
-
-        self.json_dir.mkdir(
-            parents=True,
-            exist_ok=True
-        )
+__all__ = [
+    "auth",
+    "backup_manager",
+    "database",
+    "home_logger",
+    "home_manager",
+    "json_manager",
+    "logger",
+    "permissions",
+]

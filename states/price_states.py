@@ -39,4 +39,4 @@ class PriceStates(
     # دریافت عنوان جدید
     # --------------------------------------------------
 
-    waiting_new_title = State()
+    waiting_plan_title = State()

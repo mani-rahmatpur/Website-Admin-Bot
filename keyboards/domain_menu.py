@@ -5,8 +5,8 @@ from aiogram.types import (
 
 
 def get_domain_menu(
-    plans
-):
+    plans: list
+) -> ReplyKeyboardMarkup:
 
     keyboard = []
 

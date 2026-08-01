@@ -7,6 +7,16 @@ from aiogram.types import (
 def get_main_menu(
     role
 ):
+    """
+        ساخت منوی اصلی متناسب با نقش ادمین.
+
+        Args:
+            role (str):
+                نقش کاربر.
+
+        Returns:
+            ReplyKeyboardMarkup
+        """
 
     keyboard = []
 

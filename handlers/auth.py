@@ -25,8 +25,11 @@ from core.permissions import (
 
 router = Router()
 
-auth_manager = AuthManager()
+# --------------------------------------------------
+# Authentication Manager
+# --------------------------------------------------
 
+auth_manager = AuthManager()
 
 @router.message(
     AuthStates.waiting_password

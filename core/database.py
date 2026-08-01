@@ -78,12 +78,18 @@ class Database:
     # --------------------
 
     def add_admin(
-        self,
-        telegram_id,
-        username,
-        full_name,
-        role="admin"
+            self,
+            telegram_id,
+            username,
+            full_name,
+            role="admin"
     ):
+        """
+        افزودن یک ادمین جدید به دیتابیس.
+
+        اگر telegram_id قبلاً وجود داشته باشد،
+        رکورد جدید ایجاد نمی‌شود.
+        """
 
         self.conn.execute(
             """
