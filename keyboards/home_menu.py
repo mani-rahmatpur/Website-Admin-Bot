@@ -1,3 +1,13 @@
+"""
+Home Menu Keyboard
+
+این ماژول مسئول ساخت منوی مدیریت صفحه اصلی سایت است.
+
+گزینه‌ها:
+- تغییر عنوان سایت
+- تغییر توضیحات سایت
+- بازگشت
+"""
 from aiogram.types import (
     ReplyKeyboardMarkup,
     KeyboardButton
@@ -5,6 +15,13 @@ from aiogram.types import (
 
 
 def get_home_menu():
+    """
+        ساخت منوی مدیریت صفحه اصلی.
+
+        Returns:
+            ReplyKeyboardMarkup:
+                کیبورد عملیات صفحه اصلی سایت.
+        """
 
     return ReplyKeyboardMarkup(
         keyboard=[
@@ -16,11 +33,6 @@ def get_home_menu():
             [
                 KeyboardButton(
                     text="📝 تغییر توضیحات سایت"
-                )
-            ],
-            [
-                KeyboardButton(
-                    text="🖼 تغییر تصویر هدر"
                 )
             ],
             [

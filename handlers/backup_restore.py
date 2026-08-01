@@ -1,5 +1,17 @@
-from pathlib import Path
+"""
+Backup Restore Handler
 
+این ماژول مسئول مدیریت بازگردانی Backup است.
+
+وظایف:
+- دریافت انتخاب Backup توسط مدیر
+- نمایش تایید بازگردانی
+- اجرای Restore
+- مدیریت لغو عملیات Restore
+
+منطق اصلی Backup در BackupManager قرار دارد.
+"""
+from pathlib import Path
 from aiogram import Router
 from aiogram.types import Message
 from aiogram.fsm.context import FSMContext
@@ -37,6 +49,14 @@ async def select_backup(
     message: Message,
     state: FSMContext
 ):
+    """
+    انتخاب یک فایل Backup برای بازگردانی.
+
+    مراحل:
+    - بررسی فایل انتخاب شده
+    - ذخیره مسیر Backup در FSM
+    - انتقال کاربر به مرحله تایید Restore
+    """
 
     data = await state.get_data()
 
@@ -93,6 +113,16 @@ async def confirm_restore(
     message: Message,
     state: FSMContext
 ):
+    """
+    تایید یا لغو عملیات Restore.
+
+    در صورت تایید:
+    - فایل Backup بازگردانی می‌شود.
+    - State پاک می‌شود.
+
+    در صورت لغو:
+    - عملیات متوقف می‌شود.
+    """
 
     if message.text == "❌ لغو":
 

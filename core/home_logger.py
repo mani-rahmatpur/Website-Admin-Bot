@@ -1,3 +1,21 @@
+"""
+Home Logger Module
+
+این ماژول مسئول ثبت تغییرات صفحه اصلی سایت است.
+
+قابلیت‌ها:
+- ثبت تغییرات انجام شده توسط مدیر
+- ذخیره لاگ در فایل Excel
+- ذخیره لاگ در فایل JSON
+
+اطلاعات ثبت شده شامل:
+- شناسه مدیر
+- نام مدیر
+- بخش تغییر یافته
+- مقدار قبلی
+- مقدار جدید
+- زمان تغییر
+"""
 from pathlib import Path
 from datetime import datetime
 import json
@@ -29,6 +47,19 @@ class HomeLogger:
         excel_file="logs/home_changes.xlsx",
         json_file="logs/home_changes.json"
     ):
+        """
+            مقداردهی اولیه سیستم لاگ.
+
+            در صورت نبود مسیرهای ذخیره‌سازی،
+            پوشه‌های لازم ایجاد می‌شوند.
+
+            Args:
+                excel_file (str):
+                    مسیر فایل Excel لاگ‌ها.
+
+                json_file (str):
+                    مسیر فایل JSON لاگ‌ها.
+            """
 
         self.excel_file = Path(
             excel_file
@@ -59,6 +90,14 @@ class HomeLogger:
     def _init_excel(
         self
     ):
+        def _init_excel(self):
+            """
+            ایجاد فایل Excel اولیه.
+
+            اگر فایل Excel وجود نداشته باشد،
+            یک فایل جدید با Headerهای مربوط
+            به تغییرات صفحه اصلی ایجاد می‌شود.
+            """
 
         if self.excel_file.exists():
             return
@@ -88,6 +127,13 @@ class HomeLogger:
     def _init_json(
         self
     ):
+        def _init_json(self):
+            """
+            ایجاد فایل JSON اولیه.
+
+            در صورت نبود فایل،
+            یک لیست خالی JSON ساخته می‌شود.
+            """
 
         if self.json_file.exists():
             return
@@ -133,6 +179,28 @@ class HomeLogger:
         new_value
 
     ):
+        """
+            ثبت یک تغییر در صفحه اصلی.
+
+            تغییر ابتدا در قالب یک رکورد استاندارد
+            ساخته شده و سپس در Excel و JSON ذخیره می‌شود.
+
+            Args:
+                admin_id (int):
+                    شناسه مدیر انجام‌دهنده تغییر.
+
+                admin_name (str):
+                    نام مدیر.
+
+                field (str):
+                    نام بخش تغییر یافته.
+
+                old_value:
+                    مقدار قبلی.
+
+                new_value:
+                    مقدار جدید.
+            """
 
         now = datetime.now()
 
@@ -175,6 +243,13 @@ class HomeLogger:
         self,
         record
     ):
+        """
+            افزودن یک رکورد تغییر به فایل Excel.
+
+            Args:
+                record (dict):
+                    اطلاعات کامل تغییر.
+            """
 
         wb = load_workbook(
             self.excel_file
@@ -210,6 +285,13 @@ class HomeLogger:
         self,
         record
     ):
+        """
+            افزودن یک رکورد تغییر به فایل JSON.
+
+            Args:
+                record (dict):
+                    اطلاعات کامل تغییر.
+            """
 
         with open(
 

@@ -1,3 +1,15 @@
+"""
+Domain Handler
+
+این ماژول مسئول مدیریت قیمت دامنه‌ها است.
+
+وظایف:
+- نمایش لیست دامنه‌ها
+- انتخاب دامنه
+- دریافت قیمت جدید
+- ایجاد Backup قبل از تغییر
+- ثبت Log تغییرات
+"""
 from aiogram import Router
 from aiogram.types import Message
 
@@ -49,6 +61,12 @@ change_logger = ChangeLogger()
 async def show_domains(
     message: Message
 ):
+    """
+    نمایش لیست دامنه‌های قابل مدیریت.
+
+    اطلاعات از فایل domain_prices.json
+    خوانده شده و در قالب Keyboard نمایش داده می‌شود.
+    """
 
     plans = json_manager.get_items(
         "domain_prices.json"
@@ -69,6 +87,14 @@ async def select_domain(
     message: Message,
     state: FSMContext
 ):
+    """
+    انتخاب دامنه برای تغییر قیمت.
+
+    بعد از انتخاب:
+    - دامنه بررسی می‌شود.
+    - شناسه آن ذخیره می‌شود.
+    - State دریافت قیمت فعال می‌شود.
+    """
 
     domain = message.text
 
@@ -115,6 +141,16 @@ async def save_new_price(
     message: Message,
     state: FSMContext
 ):
+    """
+    ذخیره قیمت جدید دامنه.
+
+    مراحل:
+    1. اعتبارسنجی قیمت.
+    2. ایجاد Backup.
+    3. بروزرسانی JSON.
+    4. ثبت Log تغییر.
+    5. نمایش نتیجه به مدیر.
+    """
 
     new_price = (
         message.text

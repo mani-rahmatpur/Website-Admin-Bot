@@ -1,7 +1,14 @@
 """
-Admin Menu
+Admin Menu Keyboard
 
-منوی مدیریت ادمین‌ها.
+این ماژول مسئول ساخت منوی مدیریت ادمین‌ها است.
+
+گزینه‌های این منو:
+- نمایش لیست ادمین‌ها
+- افزودن ادمین جدید
+- حذف ادمین
+- تغییر نقش ادمین
+- بازگشت به منوی قبلی
 """
 from aiogram.types import (
     ReplyKeyboardMarkup,
@@ -11,9 +18,16 @@ from aiogram.types import (
 
 def get_admin_menu():
     """
-        ساخت منوی مدیریت ادمین‌ها.
-        """
+       ساخت منوی مدیریت ادمین‌ها.
 
+       این تابع دکمه‌های مربوط به مدیریت کاربران
+       مدیریتی ربات را ایجاد کرده و به صورت
+       ReplyKeyboardMarkup برمی‌گرداند.
+
+       Returns:
+           ReplyKeyboardMarkup:
+               کیبورد منوی مدیریت ادمین‌ها.
+       """
     return ReplyKeyboardMarkup(
         keyboard=[
             [
@@ -36,7 +50,7 @@ def get_admin_menu():
             ],
             [
                 KeyboardButton(
-                    text="🔙 بازگشت به منوی اصلی"
+                    text="🔙 بازگشت"
                 )
             ]
         ],
