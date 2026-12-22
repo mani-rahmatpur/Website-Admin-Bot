@@ -1,3 +1,13 @@
+"""
+Authentication Module
+
+این ماژول مسئول مدیریت عملیات احراز هویت است.
+
+وظایف:
+- بررسی اطلاعات ورود
+- مدیریت نشست کاربران
+- کنترل دسترسی بخش‌های مدیریتی
+"""
 from dotenv import load_dotenv
 from pathlib import Path
 from datetime import datetime, timedelta
@@ -8,11 +18,29 @@ load_dotenv()
 
 
 class AuthManager:
+    """
+        مدیریت سیستم احراز هویت ربات.
+
+        مسئولیت‌ها:
+        - اعتبارسنجی کاربران
+        - کنترل نشست‌ها
+        - مدیریت وضعیت ورود
+        """
 
     def __init__(
         self,
         security_file="data/security.json"
     ):
+        """
+            ایجاد نمونه مدیریت احراز هویت.
+
+            در صورت نبود فایل امنیتی،
+            فایل پیش‌فرض تنظیمات امنیتی ساخته می‌شود.
+
+            Args:
+                security_file (str):
+                    مسیر فایل ذخیره تنظیمات امنیتی.
+            """
 
         self.security_file = Path(
             security_file
@@ -28,6 +56,14 @@ class AuthManager:
             self.create_default_security()
 
     def create_default_security(self):
+        """
+            ایجاد تنظیمات امنیتی اولیه.
+
+            مقادیر پیش‌فرض:
+            - حداکثر تلاش ناموفق ورود
+            - مدت زمان قفل شدن حساب
+            - لیست کاربران دارای تلاش ناموفق
+            """
 
         data = {
             "max_attempts": 5,
@@ -38,6 +74,13 @@ class AuthManager:
         self.save(data)
 
     def load(self):
+        """
+           بارگذاری اطلاعات امنیتی از فایل JSON.
+
+           Returns:
+               dict:
+                   اطلاعات تنظیمات امنیتی.
+           """
 
         with open(
             self.security_file,
@@ -48,6 +91,13 @@ class AuthManager:
             return json.load(f)
 
     def save(self, data):
+        """
+            ذخیره اطلاعات امنیتی در فایل JSON.
+
+            Args:
+                data (dict):
+                    اطلاعات امنیتی جدید.
+            """
 
         with open(
             self.security_file,
@@ -67,6 +117,26 @@ class AuthManager:
         telegram_id,
         password
     ):
+        """
+            بررسی صحت رمز عبور مدیر.
+
+            ابتدا بررسی می‌کند کاربر قفل نشده باشد،
+            سپس رمز وارد شده را با رمز اصلی مقایسه می‌کند.
+
+            Args:
+                telegram_id (int):
+                    شناسه تلگرام کاربر.
+
+                password (str):
+                    رمز وارد شده.
+
+            Returns:
+                tuple:
+                    شامل وضعیت عملیات و نتیجه:
+                    - (True, "SUCCESS")
+                    - (False, "LOCKED")
+                    - (False, "INVALID")
+            """
 
         if self.is_locked(
             telegram_id
@@ -107,6 +177,16 @@ class AuthManager:
         self,
         telegram_id
     ):
+        """
+            ثبت یک تلاش ناموفق ورود.
+
+            در صورت رسیدن تعداد تلاش‌ها به حد مجاز،
+            کاربر برای مدت مشخص قفل می‌شود.
+
+            Args:
+                telegram_id (int):
+                    شناسه تلگرام کاربر.
+            """
 
         data = self.load()
 
@@ -160,6 +240,18 @@ class AuthManager:
         self,
         telegram_id
     ):
+        """
+           بررسی وضعیت قفل بودن کاربر.
+
+           Args:
+               telegram_id (int):
+                   شناسه تلگرام کاربر.
+
+           Returns:
+               bool:
+                   True اگر کاربر قفل باشد،
+                   False در غیر این صورت.
+           """
 
         data = self.load()
 

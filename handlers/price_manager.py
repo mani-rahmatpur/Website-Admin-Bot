@@ -1,3 +1,17 @@
+"""
+Price Manager Handler
+
+این ماژول مسئول مدیریت عملیات مربوط به قیمت پلن‌ها است.
+
+وظایف:
+- نمایش دسته‌بندی‌های قیمت
+- انتخاب پلن
+- دریافت قیمت جدید
+- ذخیره تغییرات قیمت
+- ایجاد Backup قبل از تغییر
+- ثبت Log تغییرات
+- مدیریت لغو عملیات
+"""
 from aiogram import Router
 from aiogram.types import Message
 from aiogram.fsm.context import FSMContext
@@ -38,26 +52,35 @@ from core.json_manager import (
     JsonManager
 )
 
-from core.json_manager import (
-    JsonManager
+from core.permissions import (
+    get_user_role
 )
-
 
 router = Router()
 
+"""
+Router مربوط به مدیریت قیمت‌ها.
+
+تمام پیام‌های مرتبط با:
+- تغییر قیمت
+- انتخاب پلن
+- لغو عملیات
+
+در این Router مدیریت می‌شوند.
+"""
+
+# مدیریت خواندن و بروزرسانی فایل‌های JSON قیمت‌ها
 json_manager = JsonManager(
     "assets/json"
 )
 
-json_manager = JsonManager(
-    "assets/json"
-)
-
+# ایجاد نسخه پشتیبان قبل از تغییر اطلاعات
 backup_manager = BackupManager(
     "assets/json",
     "backups"
 )
 
+# ثبت تاریخچه تغییرات قیمت‌ها
 change_logger = ChangeLogger()
 
 
@@ -68,17 +91,30 @@ async def cancel_operation(
     message: Message,
     state: FSMContext
 ):
+    """
+    لغو عملیات جاری تغییر قیمت.
+
+    تمام Stateهای فعال پاک شده
+    و کاربر به منوی اصلی بازگردانده می‌شود.
+
+    Args:
+        message (Message):
+            پیام دریافتی کاربر.
+
+        state (FSMContext):
+            وضعیت فعلی کاربر.
+    """
 
     await state.clear()
 
-    admin = json_manager.get_admin(
+    role = get_user_role(
         message.from_user.id
     )
 
     await message.answer(
         "✅ عملیات لغو شد",
         reply_markup=get_main_menu(
-            admin["role"]
+            role
         )
     )
 
@@ -91,6 +127,13 @@ async def back_to_plans(
     message: Message,
     state: FSMContext
 ):
+    """
+    بازگشت از مرحله وارد کردن قیمت
+    به منوی انتخاب دسته‌بندی.
+
+    State فعلی پاک شده و
+    منوی دسته‌بندی قیمت نمایش داده می‌شود.
+    """
 
     await state.clear()
 
@@ -107,6 +150,21 @@ async def show_price_category(
     message: Message,
     state: FSMContext
 ):
+    """
+    نمایش پلن‌های موجود در یک دسته قیمت.
+
+    بر اساس دکمه انتخاب شده:
+    - فایل JSON مربوطه خوانده می‌شود.
+    - لیست پلن‌ها استخراج می‌شود.
+    - کاربر برای انتخاب پلن هدایت می‌شود.
+
+    Args:
+        message (Message):
+            پیام انتخاب دسته.
+
+        state (FSMContext):
+            مدیریت وضعیت کاربر.
+    """
 
     file_name = PRICE_FILES[
         message.text
@@ -117,12 +175,12 @@ async def show_price_category(
     )
 
     if not plans:
-
         await message.answer(
-            "❌ اطلاعاتی پیدا نشد."
+            "❌ اطلاعات پلن‌ها یافت نشد."
         )
 
         return
+
 
     if file_name == "data.json":
 
@@ -154,10 +212,29 @@ async def select_plan(
     message: Message,
     state: FSMContext
 ):
+    """
+    انتخاب یک پلن برای تغییر قیمت.
 
+    بعد از انتخاب:
+    - شناسه پلن ذخیره می‌شود.
+    - قیمت فعلی نمایش داده می‌شود.
+    - کاربر وارد مرحله ثبت قیمت جدید می‌شود.
+    """
     data = await state.get_data()
 
-    file_name = data["file_name"]
+    file_name = data.get(
+        "file_name"
+    )
+
+    if not file_name:
+        await state.clear()
+
+        await message.answer(
+            "❌ اطلاعات جلسه یافت نشد.",
+            reply_markup=get_categories_menu()
+        )
+
+        return
 
     plans = json_manager.load_json(
         file_name
@@ -207,6 +284,23 @@ async def save_new_price(
     message: Message,
     state: FSMContext
 ):
+    """
+    ذخیره قیمت جدید یک پلن.
+
+    مراحل:
+    1. اعتبارسنجی مقدار وارد شده.
+    2. ایجاد Backup.
+    3. بروزرسانی فایل JSON.
+    4. ثبت Log تغییر.
+    5. نمایش نتیجه به مدیر.
+
+    Args:
+        message (Message):
+            پیام شامل قیمت جدید.
+
+        state (FSMContext):
+            وضعیت عملیات تغییر قیمت.
+    """
 
     new_price = (
         message.text
@@ -226,7 +320,19 @@ async def save_new_price(
 
     file_name = data["file_name"]
 
-    item_id = data["item_id"]
+    item_id = data.get(
+        "item_id"
+    )
+
+    if item_id is None:
+        await state.clear()
+
+        await message.answer(
+            "❌ شناسه پلن یافت نشد.",
+            reply_markup=get_categories_menu()
+        )
+
+        return
 
     backup_manager.create_backup(
         file_name
@@ -257,11 +363,25 @@ async def save_new_price(
 
     await state.clear()
 
+    # --------------------------------------------------
+    # دریافت نقش ادمین
+    # --------------------------------------------------
+
+    role = get_user_role(
+        message.from_user.id
+    )
+
+    # --------------------------------------------------
+    # پایان عملیات
+    # --------------------------------------------------
+
     await message.answer(
         f"✅ قیمت بروزرسانی شد\n\n"
         f"قدیم: {result['old_price']}\n"
         f"جدید: {result['new_price']}\n\n"
         f"📦 Backup ثبت شد\n"
         f"📝 Log ثبت شد",
-        reply_markup=get_main_menu()
+        reply_markup=get_main_menu(
+            role
+        )
     )

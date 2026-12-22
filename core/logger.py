@@ -1,3 +1,23 @@
+"""
+Change Logger Module
+
+این ماژول مسئول ثبت تغییرات مربوط به
+مدیریت قیمت‌ها و اطلاعات پلن‌ها است.
+
+قابلیت‌ها:
+- ثبت تغییرات انجام شده توسط مدیر
+- ذخیره لاگ در Excel
+- ذخیره لاگ در JSON
+
+اطلاعات ثبت شده:
+- تاریخ و زمان تغییر
+- شناسه مدیر
+- نام مدیر
+- فایل تغییر یافته
+- شناسه پلن
+- قیمت قبلی
+- قیمت جدید
+"""
 from pathlib import Path
 from datetime import datetime
 import json
@@ -7,12 +27,35 @@ from openpyxl import load_workbook
 
 
 class ChangeLogger:
+    """
+        مدیریت ثبت تغییرات سیستم.
+
+        این کلاس برای ثبت تغییرات بخش‌هایی مانند
+        قیمت پلن‌ها استفاده می‌شود.
+
+        خروجی لاگ:
+        - فایل Excel برای گزارش‌گیری
+        - فایل JSON برای استفاده داخلی برنامه
+        """
 
     def __init__(
         self,
         excel_file="logs/changes.xlsx",
         json_file="logs/changes.json"
     ):
+        """
+            مقداردهی اولیه سیستم ثبت تغییرات.
+
+            در صورت نبود مسیرهای ذخیره‌سازی،
+            پوشه‌های مورد نیاز ایجاد می‌شوند.
+
+            Args:
+                excel_file (str):
+                    مسیر فایل Excel لاگ‌ها.
+
+                json_file (str):
+                    مسیر فایل JSON لاگ‌ها.
+            """
 
         self.excel_file = Path(
             excel_file
@@ -36,6 +79,13 @@ class ChangeLogger:
         self._init_json()
 
     def _init_excel(self):
+        """
+            ایجاد فایل Excel اولیه.
+
+            اگر فایل Excel وجود نداشته باشد،
+            یک فایل جدید همراه با Headerهای ثبت تغییرات
+            ساخته می‌شود.
+            """
 
         if self.excel_file.exists():
             return
@@ -60,6 +110,12 @@ class ChangeLogger:
         )
 
     def _init_json(self):
+        """
+            ایجاد فایل JSON اولیه.
+
+            در صورت نبود فایل،
+            یک آرایه خالی JSON ایجاد می‌شود.
+            """
 
         if self.json_file.exists():
             return
@@ -86,6 +142,35 @@ class ChangeLogger:
         old_price,
         new_price
     ):
+        """
+            ثبت یک تغییر قیمت.
+
+            اطلاعات تغییر ساخته شده و همزمان
+            در فایل Excel و JSON ذخیره می‌شود.
+
+            Args:
+                admin_id (int):
+                    شناسه مدیر انجام‌دهنده تغییر.
+
+                admin_name (str):
+                    نام مدیر.
+
+                file_name (str):
+                    نام فایل مربوط به تغییر.
+
+                plan_id (str | int):
+                    شناسه پلن.
+
+                old_price:
+                    قیمت قبلی.
+
+                new_price:
+                    قیمت جدید.
+
+            Returns:
+                bool:
+                    در صورت موفقیت True برمی‌گرداند.
+            """
 
         now = datetime.now()
 
@@ -118,6 +203,13 @@ class ChangeLogger:
         self,
         record
     ):
+        """
+            ذخیره یک رکورد تغییر در فایل JSON.
+
+            Args:
+                record (dict):
+                    اطلاعات کامل تغییر.
+            """
 
         wb = load_workbook(
             self.excel_file

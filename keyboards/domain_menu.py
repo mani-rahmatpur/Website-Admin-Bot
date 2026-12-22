@@ -1,3 +1,16 @@
+"""
+Domain Menu Keyboard
+
+این ماژول مسئول ساخت منوی انتخاب دامنه‌ها است.
+
+بر اساس لیست پلن‌های دریافت شده،
+برای هر دامنه یک دکمه ساخته می‌شود.
+
+قابلیت‌ها:
+- نمایش دامنه‌های موجود
+- ایجاد چیدمان دو ستونه
+- نمایش دکمه بازگشت
+"""
 from aiogram.types import (
     ReplyKeyboardMarkup,
     KeyboardButton
@@ -5,8 +18,20 @@ from aiogram.types import (
 
 
 def get_domain_menu(
-    plans
-):
+    plans: list
+) -> ReplyKeyboardMarkup:
+    """
+        ساخت Keyboard انتخاب دامنه.
+
+        Args:
+            plans (list):
+                لیست دامنه‌ها و اطلاعات آن‌ها.
+                هر آیتم باید شامل کلید title باشد.
+
+        Returns:
+            ReplyKeyboardMarkup:
+                کیبورد انتخاب دامنه‌ها.
+        """
 
     keyboard = []
 

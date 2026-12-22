@@ -1,3 +1,18 @@
+"""
+Backup Handler Module
+
+این ماژول مسئول مدیریت عملیات مربوط به Backup است.
+
+قابلیت‌ها:
+- ساخت بکاپ کامل
+- نمایش لیست بکاپ‌ها
+- انتخاب بکاپ برای Restore
+- تایید یا لغو بازگردانی
+- نمایش منوی مدیریت بکاپ
+
+این فایل فقط رابط تلگرام را مدیریت می‌کند
+و منطق اصلی Backup در BackupManager قرار دارد.
+"""
 from aiogram import Router
 from aiogram.types import Message, FSInputFile
 from keyboards.restore_keyboard import (
@@ -13,17 +28,24 @@ from aiogram.fsm.context import FSMContext
 from keyboards.backup_menu import (
     get_backup_menu
 )
-from keyboards.main_menu import (
-    get_main_menu
-)
+
 from core.backup_manager import (
     BackupManager
 )
 
-
 router = Router()
+"""
+Router مربوط به مدیریت Backup.
 
+تمام پیام‌های مرتبط با:
+- ساخت Backup
+- مشاهده Backupها
+- Restore
 
+در این Router مدیریت می‌شوند.
+"""
+
+# مدیریت عملیات اصلی Backup و Restore
 backup_manager = BackupManager(
     "assets/json",
     "backups"
@@ -37,6 +59,20 @@ async def select_backup(
     message: Message,
     state: FSMContext
 ):
+    """
+    انتخاب یک فایل Backup برای بازگردانی.
+
+    کاربر یک فایل ZIP انتخاب می‌کند.
+    مسیر فایل ذخیره شده و وارد مرحله
+    تایید Restore می‌شود.
+
+    Args:
+        message (Message):
+            پیام انتخاب فایل.
+
+        state (FSMContext):
+            مدیریت وضعیت Restore.
+    """
 
     data = await state.get_data()
 
@@ -89,6 +125,16 @@ async def select_backup(
 async def create_full_backup(
     message: Message
 ):
+    """
+    ساخت Backup کامل از اطلاعات سیستم.
+
+    پس از ایجاد فایل ZIP،
+    آن را برای مدیر ارسال می‌کند.
+
+    Args:
+        message (Message):
+            پیام درخواست ساخت Backup.
+    """
 
     zip_path = (
         backup_manager
@@ -115,19 +161,6 @@ async def create_full_backup(
         "✅ بکاپ کامل ساخته شد"
     )
 
-
-@router.message(
-    lambda msg: msg.text == "🔙 بازگشت"
-)
-async def back_main_menu(
-    message: Message
-):
-
-    await message.answer(
-        "منوی اصلی:",
-        reply_markup=get_main_menu()
-    )
-
 @router.message(
     lambda msg: msg.text == "📋 مشاهده بکاپ‌ها"
 )
@@ -135,6 +168,16 @@ async def show_backups(
     message: Message,
     state: FSMContext
 ):
+    """
+    نمایش لیست Backupهای موجود.
+
+    اطلاعات نمایش داده شده:
+    - نام فایل
+    - حجم
+    - زمان ایجاد
+
+    حداکثر ۱۰ Backup آخر نمایش داده می‌شود.
+    """
 
     backups = (
         backup_manager
@@ -189,6 +232,16 @@ async def restore_menu(
     message: Message,
     state: FSMContext
 ):
+    """
+    نمایش لیست Backupهای موجود.
+
+    اطلاعات نمایش داده شده:
+    - نام فایل
+    - حجم
+    - زمان ایجاد
+
+    حداکثر ۱۰ Backup آخر نمایش داده می‌شود.
+    """
 
     backups = (
         backup_manager
@@ -224,6 +277,17 @@ async def confirm_restore(
     message: Message,
     state: FSMContext
 ):
+    """
+    تایید نهایی عملیات Restore.
+
+    مراحل:
+    1. بررسی تایید مدیر.
+    2. ایجاد Backup ایمنی قبل از Restore.
+    3. بازگردانی فایل ZIP.
+    4. پاک کردن State.
+
+    در صورت لغو، عملیات متوقف می‌شود.
+    """
 
     if message.text == "❌ لغو":
 
@@ -280,6 +344,12 @@ async def confirm_restore(
 async def backup_menu(
     message: Message
 ):
+    """
+    نمایش منوی مدیریت Backup.
+
+    این تابع زمانی اجرا می‌شود
+    که مدیر وارد بخش Backup شود.
+    """
 
     await message.answer(
         "مدیریت بکاپ‌ها:",
